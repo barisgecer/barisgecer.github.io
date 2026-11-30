@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baris Gecer</title>
+  <meta name="description" content="Baris Gecer — world models, 3D modelling, and closed-loop scientific systems." />
+  <style>
+    :root {
+      --bg: #0a0d12;
+      --bg-soft: #10151d;
+      --text: #f2f0ea;
+      --muted: #cfc6b9;
+      --dim: #978e83;
+      --line: rgba(255,255,255,0.06);
+      --panel: rgba(13, 18, 24, 0.88);
+      --panel-2: rgba(16, 23, 31, 0.92);
+      --accent: #ffb400;
+      --accent-soft: #ffd45f;
+      --blue: #4bc7ff;
+      --green: #c7ff56;
+      --shadow: 0 20px 60px rgba(0,0,0,0.35);
+      --radius: 22px;
+      --max: 1320px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 50% 120%, rgba(255,180,0,0.12), transparent 28%),
+        linear-gradient(180deg, #0a0d12 0%, #0d1218 55%, #0a0d12 100%);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 24px),
+        linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0));
+      opacity: 0.34;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255,180,0,0.12), transparent 18%),
+        radial-gradient(circle at 12% 92%, rgba(75,199,255,0.09), transparent 14%);
+      filter: blur(12px);
+      transition: background-position 0.2s linear;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .page { position: relative; z-index: 1; }
+    .shell { width: min(var(--max), calc(100% - 32px)); margin: 0 auto; }
+
+    .topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      padding-top: 10px;
+    }
+
+    .topbar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 12px 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(10, 14, 20, 0.74);
+      backdrop-filter: blur(14px);
+      border-radius: 999px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.24);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--accent-soft), var(--accent));
+      box-shadow: 0 0 18px rgba(255,180,0,0.6);
+      flex: 0 0 auto;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-text span {
+      display: block;
+      color: var(--dim);
+      font-size: 0.78rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav a {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      border-radius: 999px;
+      transition: 180ms ease;
+    }
+
+    .nav a:hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .nav a.cta {
+      color: var(--text);
+      border: 1px solid rgba(255,180,0,0.25);
+      background: rgba(255,180,0,0.08);
+      box-shadow: inset 0 0 0 1px rgba(255,180,0,0.08);
+    }
+
+    .deck {
+      padding: 18px 0 54px;
+      scroll-snap-type: y proximity;
+    }
+
+    .slide {
+      min-height: calc(100vh - 34px);
+      display: flex;
+      align-items: center;
+      padding: 30px 0;
+      scroll-snap-align: start;
+    }
+
+    .slide-inner {
+      width: 100%;
+      display: grid;
+      gap: 26px;
+      align-items: center;
+    }
+
+    .prompt {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: clamp(0.84rem, 1vw, 1.05rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5ch;
+      align-items: center;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .prompt .accent { color: var(--accent-soft); }
+    .prompt .blue { color: var(--blue); }
+    .prompt .green { color: var(--green); }
+    .prompt .cursor {
+      width: 0.68ch;
+      height: 1.1em;
+      background: rgba(255,180,0,0.85);
+      display: inline-block;
+      animation: blink 1.05s steps(1) infinite;
+      transform: translateY(1px);
+    }
+
+    @keyframes blink {
+      0%, 48% { opacity: 1; }
+      49%, 100% { opacity: 0.12; }
+    }
+
+    .headline {
+      margin: 0;
+      font-size: clamp(3.3rem, 9vw, 8rem);
+      line-height: 0.92;
+      letter-spacing: -0.07em;
+      max-width: 10ch;
+    }
+
+    .headline .hit {
+      color: var(--accent);
+      text-shadow: 0 0 14px rgba(255,180,0,0.28), 0 0 32px rgba(255,180,0,0.16);
+    }
+
+    .subline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.25vw, 1.3rem);
+      line-height: 1.6;
+      max-width: 56ch;
+      margin-top: 22px;
+      font-weight: 700;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: clamp(1rem, 1.15vw, 1.18rem);
+      line-height: 1.8;
+      max-width: 72ch;
+      margin-top: 18px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .btn {
+      min-height: 48px;
+      padding: 0 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      font-weight: 600;
+      transition: 180ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.06);
+    }
+
+    .btn.primary {
+      border-color: rgba(255,180,0,0.28);
+      background: rgba(255,180,0,0.09);
+      box-shadow: 0 0 0 1px rgba(255,180,0,0.06) inset;
+    }
+
+    .bullets {
+      display: grid;
+      gap: 12px;
+      margin-top: 28px;
+      max-width: 70ch;
+    }
+
+    .bullet {
+      color: var(--muted);
+      font-size: clamp(0.96rem, 1.1vw, 1.08rem);
+      line-height: 1.65;
+      font-weight: 650;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .bullet::before {
+      content: ">";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent-soft);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-weight: 800;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 30px;
+      width: min(100%, 1040px);
+    }
+
+    .stat {
+      border: 1px solid rgba(255,180,0,0.46);
+      background: rgba(255,180,0,0.04);
+      border-radius: 0;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      min-height: 154px;
+    }
+
+    .stat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(255,180,0,0.34);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--accent-soft);
+      text-transform: uppercase;
+    }
+
+    .stat-head::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      box-shadow: 0 0 10px rgba(255,180,0,0.55);
+      flex: 0 0 auto;
+    }
+
+    .stat-body {
+      padding: 16px 14px 18px;
+    }
+
+    .stat-value {
+      font-size: clamp(1.7rem, 3vw, 2.5rem);
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.6;
+      font-weight: 650;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .stat-label::before {
+      content: ">";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent-soft);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-weight: 800;
+    }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+      width: min(100%, 1080px);
+      margin-top: 26px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(14, 19, 26, 0.96), rgba(12, 16, 22, 0.96));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius);
+      padding: 18px 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      color: var(--accent-soft);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: clamp(1.9rem, 4vw, 3.8rem);
+      letter-spacing: -0.05em;
+      line-height: 0.95;
+    }
+
+    .card-title .hit {
+      color: var(--accent);
+      text-shadow: 0 0 12px rgba(255,180,0,0.22);
+    }
+
+    .card-copy {
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: clamp(0.96rem, 1.05vw, 1.08rem);
+      max-width: 72ch;
+    }
+
+    .card-list {
+      margin: 16px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    .card-list li {
+      color: var(--muted);
+      line-height: 1.65;
+      font-weight: 650;
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .card-list li::before {
+      content: ">";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent-soft);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-weight: 800;
+    }
+
+    .link-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+      width: min(100%, 1050px);
+    }
+
+    .link-card {
+      background: linear-gradient(180deg, rgba(14, 19, 26, 0.96), rgba(12, 16, 22, 0.96));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .link-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      letter-spacing: -0.03em;
+    }
+
+    .link-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .link-card a {
+      display: inline-flex;
+      margin-top: 16px;
+      color: var(--accent-soft);
+      font-weight: 700;
+    }
+
+    .footer {
+      color: var(--dim);
+      padding: 12px 0 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 700ms ease, transform 700ms ease;
+    }
+    .reveal.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1100px) {
+      .stats-grid,
+      .link-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .shell { width: min(var(--max), calc(100% - 20px)); }
+      .topbar-inner {
+        border-radius: 22px;
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .nav { justify-content: flex-start; }
+      .slide {
+        min-height: auto;
+        padding: 44px 0 22px;
+      }
+      .headline { max-width: 100%; font-size: clamp(2.5rem, 16vw, 4.4rem); }
+      .stats-grid,
+      .link-grid { grid-template-columns: 1fr; }
+      .card-title { font-size: clamp(1.7rem, 11vw, 3rem); }
+      .footer { padding-bottom: 28px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .prompt .cursor { animation: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="shell topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-dot"></div>
+          <div class="brand-text">
+            <strong>Baris Gecer</strong>
+            <span>world models · 3D modelling · scientific loops</span>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#intro">Intro</a>
+          <a href="#themes">Themes</a>
+          <a href="#numbers">Numbers</a>
+          <a href="#links">Links</a>
+          <a class="cta" href="baris_gecer_cv.pdf" target="_blank">CV</a>
+        </nav>
+      </div>
+    </div>
+
+    <main class="shell deck">
+      <section class="slide" id="intro">
+        <div class="slide-inner reveal">
+          <div>
+            <div class="prompt">
+              <span class="accent">baris</span>
+              <span>@</span>
+              <span class="blue">portfolio</span>
+              <span>:</span>
+              <span>~/intro</span>
+              <span class="accent">$</span>
+              <span>./start</span>
+              <span class="cursor"></span>
+            </div>
+            <h1 class="headline">
+              Building <span class="hit">worlds</span><br />
+              that create,<br />
+              model, and search.
+            </h1>
+            <div class="subline"># World models, 3D modelling, and closed-loop scientific systems.</div>
+            <div class="lead">
+              I work across generative video, product fidelity, realistic 3D face reconstruction, neural rendering, and machine-driven research loops that help turn hypotheses into working systems.
+            </div>
+            <div class="actions">
+              <a class="btn primary" href="#themes">Explore the deck</a>
+              <a class="btn" href="baris_gecer_cv.pdf" target="_blank">Open CV</a>
+              <a class="btn" href="https://scholar.google.com/citations?user=-9X8yaYAAAAJ&amp;hl=en" target="_blank" rel="noreferrer">Scholar</a>
+              <a class="btn" href="https://www.linkedin.com/in/barisgecer/" target="_blank" rel="noreferrer">LinkedIn</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="themes">
+        <div class="slide-inner reveal">
+          <div>
+            <div class="prompt">
+              <span class="accent">baris</span>
+              <span>@</span>
+              <span class="blue">portfolio</span>
+              <span>:</span>
+              <span>~/themes</span>
+              <span class="accent">$</span>
+              <span>show --focus</span>
+              <span class="cursor"></span>
+            </div>
+            <h2 class="headline"><span class="hit">Three</span> directions</h2>
+            <div class="stack">
+              <article class="card">
+                <div class="card-top">
+                  <div class="card-kicker">// 01 world models</div>
+                </div>
+                <h3 class="card-title"><span class="hit">World Models</span> for generative video.</h3>
+                <div class="card-copy">
+                  Generative video is the umbrella. Product fidelity sits inside it, alongside controllable generation, reference grounding, and foundation model architecture.
+                </div>
+                <ul class="card-list">
+                  <li>Generative video and temporally coherent scene generation.</li>
+                  <li>Product fidelity as a core problem within generation.</li>
+                  <li>Foundation model architecture, fine-tuning, and research-to-product systems.</li>
+                </ul>
+              </article>
+
+              <article class="card">
+                <div class="card-top">
+                  <div class="card-kicker">// 02 3d modelling</div>
+                </div>
+                <h3 class="card-title"><span class="hit">3D Modelling</span> for realism and identity.</h3>
+                <div class="card-copy">
+                  A long-running scientific thread in my work has been high-fidelity human modelling: realistic 3D face reconstruction, neural rendering, and avatar systems that preserve geometry, appearance, and identity.
+                </div>
+                <ul class="card-list">
+                  <li>Realistic 3D face and head reconstruction.</li>
+                  <li>Neural rendering and photorealistic avatars.</li>
+                  <li>Identity-preserving modelling backed by publications and patents.</li>
+                </ul>
+              </article>
+
+              <article class="card">
+                <div class="card-top">
+                  <div class="card-kicker">// 03 scientific loops</div>
+                </div>
+                <h3 class="card-title">Machines that <span class="hit">help solve</span> science problems.</h3>
+                <div class="card-copy">
+                  The broader challenge I care about is closed-loop scientific systems: machines that can help build pipelines, train models, evaluate outputs, and improve the next iteration through explicit feedback.
+                </div>
+                <ul class="card-list">
+                  <li>Agents equipped with tools, data, and evaluation goals.</li>
+                  <li>End-to-end loops that diagnose and improve vision pipelines.</li>
+                  <li>Automation aimed at scientific progress, not just coding speed.</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="numbers">
+        <div class="slide-inner reveal">
+          <div>
+            <div class="prompt">
+              <span class="accent">baris</span>
+              <span>@</span>
+              <span class="blue">portfolio</span>
+              <span>:</span>
+              <span>~/signals</span>
+              <span class="accent">$</span>
+              <span>show --topic=by-numbers</span>
+              <span class="cursor"></span>
+            </div>
+            <h2 class="headline"><span class="hit">Signals</span> by the numbers</h2>
+            <div class="stats-grid">
+              <article class="stat">
+                <div class="stat-head">// 01 Publications</div>
+                <div class="stat-body">
+                  <div class="stat-value">17</div>
+                  <div class="stat-label">Peer-reviewed publications</div>
+                </div>
+              </article>
+              <article class="stat">
+                <div class="stat-head">// 02 Patents</div>
+                <div class="stat-body">
+                  <div class="stat-value">8</div>
+                  <div class="stat-label">Granted patents</div>
+                </div>
+              </article>
+              <article class="stat">
+                <div class="stat-head">// 03 Pipeline</div>
+                <div class="stat-body">
+                  <div class="stat-value">4</div>
+                  <div class="stat-label">Additional patent applications</div>
+                </div>
+              </article>
+              <article class="stat">
+                <div class="stat-head">// 04 Scope</div>
+                <div class="stat-body">
+                  <div class="stat-value">10+</div>
+                  <div class="stat-label">Years in AI research and development</div>
+                </div>
+              </article>
+            </div>
+            <div class="bullets">
+              <div class="bullet">Senior Applied Scientist at Amazon, with prior work at Huawei, Meta, and FaceSoft.</div>
+              <div class="bullet">Imperial College London PhD in Computing.</div>
+              <div class="bullet">Full publication list available on Google Scholar.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="links">
+        <div class="slide-inner reveal">
+          <div>
+            <div class="prompt">
+              <span class="accent">baris</span>
+              <span>@</span>
+              <span class="blue">portfolio</span>
+              <span>:</span>
+              <span>~/links</span>
+              <span class="accent">$</span>
+              <span>open --public-profile</span>
+              <span class="cursor"></span>
+            </div>
+            <h2 class="headline">The full record lives <span class="hit">behind</span> the links.</h2>
+            <div class="link-grid">
+              <article class="link-card">
+                <h3>Curriculum Vitae</h3>
+                <p>A fuller record of experience, publications, patents, and academic background.</p>
+                <a href="baris_gecer_cv.pdf" target="_blank">Open CV ↗</a>
+              </article>
+              <article class="link-card">
+                <h3>Google Scholar</h3>
+                <p>The full publication list and citation profile across generative modelling, 3D vision, and computer vision.</p>
+                <a href="https://scholar.google.com/citations?user=-9X8yaYAAAAJ&amp;hl=en" target="_blank" rel="noreferrer">See full publication list ↗</a>
+              </article>
+              <article class="link-card">
+                <h3>LinkedIn &amp; GitHub</h3>
+                <p>Professional profile, public links, and selected code.</p>
+                <a href="https://www.linkedin.com/in/barisgecer/" target="_blank" rel="noreferrer">LinkedIn ↗</a><br />
+                <a href="https://github.com/barisgecer" target="_blank" rel="noreferrer">GitHub ↗</a>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">
+        <span>live · barisgecer.github.io</span>
+        <span>barisgecer@gmail.com</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const revealEls = document.querySelectorAll('.reveal');
+    if (!reduceMotion) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) entry.target.classList.add('in');
+        });
+      }, { threshold: 0.16 });
+      revealEls.forEach(el => io.observe(el));
+    } else {
+      revealEls.forEach(el => el.classList.add('in'));
+    }
+
+    function updateMouse(x, y) {
+      const px = (x / window.innerWidth) * 100;
+      const py = (y / window.innerHeight) * 100;
+      document.body.style.setProperty('--mx', px + '%');
+      document.body.style.setProperty('--my', py + '%');
+    }
+
+    window.addEventListener('mousemove', (e) => updateMouse(e.clientX, e.clientY));
+    window.addEventListener('touchmove', (e) => {
+      const t = e.touches[0];
+      if (t) updateMouse(t.clientX, t.clientY);
+    }, { passive: true });
+    updateMouse(window.innerWidth * 0.5, window.innerHeight * 0.35);
+  </script>
+</body>
+</html>
